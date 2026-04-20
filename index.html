@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>偶系中国人 · 两岸木偶数智共创</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #F5F0EB; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; 
+            color: #2C2A2A; 
+            /* 移除底部padding，由phone-container内部处理 */
+        }
+        .phone-container { 
+            max-width: 375px; 
+            margin: 0 auto; 
+            background: #FFFFFF; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); 
+            min-height: 100vh; 
+            position: relative; 
+            overflow-x: hidden;
+            /* 关键：底部留出导航栏高度，防止内容被遮挡 */
+            padding-bottom: 75px;
+        }
+        .nav-header { padding: 16px 16px 12px; display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; }
+        .logo-area { display: flex; align-items: center; gap: 8px; }
+        /* 已修改logo样式，适配图片显示 */
+        .logo-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #FFFFFF; }
+        .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .logo-text { font-weight: 700; font-size: 18px; background: linear-gradient(135deg, #C23B22, #8B2A1A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-icons { display: flex; gap: 16px; }
+        .search-bar { margin: 8px 16px 16px; background: #F5F5F5; border-radius: 30px; padding: 4px 16px; display: flex; align-items: center; gap: 8px; color: #999; }
+        .search-bar span { font-size: 18px; }
+        .search-bar input { flex: 1; border: none; background: transparent; padding: 12px 0; font-size: 15px; outline: none; }
+        .search-bar input::placeholder { color: #aaa; }
+        .banner { margin: 0 16px 20px; border-radius: 20px; overflow: hidden; height: 160px; background: linear-gradient(135deg, #2E5D4A, #C23B22); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 20px; }
+        .grid-icons { display: flex; justify-content: space-around; padding: 8px 16px 24px; border-bottom: 8px solid #F5F0EB; }
+        .grid-item { text-align: center; cursor: pointer; transition: transform 0.2s; }
+        .grid-item:active { transform: scale(0.95); }
+        .icon-circle { width: 52px; height: 52px; background: #FFF5F0; border-radius: 24px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; font-size: 26px; }
+        .section-title { padding: 20px 16px 12px; font-weight: 700; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+        .section-title a { font-size: 13px; color: #C23B22; text-decoration: none; }
+        .scroll-cards { overflow-x: auto; white-space: nowrap; padding: 0 16px 16px; scrollbar-width: thin; display: flex; gap: 12px; }
+        .card { display: inline-block; width: 140px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; vertical-align: top; cursor: pointer; flex-shrink: 0; }
+        .card-img { height: 120px; background: #E8DFD8; display: flex; align-items: center; justify-content: center; font-size: 48px; }
+        .card-info { padding: 12px; }
+        .card-title { font-weight: 600; font-size: 14px; white-space: normal; word-break: break-word; }
+        .card-price { color: #C23B22; font-size: 13px; margin-top: 4px; }
+        .no-result { padding: 30px 16px; text-align: center; color: #999; font-size: 14px; width: 100%; }
+        .bottom-tab { 
+            position: fixed; 
+            bottom: 0; 
+            max-width: 375px; 
+            width: 100%; 
+            background: rgba(255,255,255,0.96); 
+            backdrop-filter: blur(10px); 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 8px 12px 20px; 
+            border-top: 0.5px solid #E5E5E5; 
+            z-index: 100; 
+        }
+        .tab-item { text-align: center; font-size: 11px; color: #8E8E93; cursor: pointer; transition: color 0.2s; flex: 1; }
+        .tab-item.active { color: #C23B22; font-weight: 500; }
+        .tab-item span { display: block; font-size: 22px; margin-bottom: 2px; }
+        .page { display: none; }
+        .page.active-page { display: block; }
+        .modal-mask { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: center; justify-content: center; }
+        .modal-container { width: 280px; background: white; border-radius: 28px; padding: 24px 20px; text-align: center; }
+        .modal-btn { margin-top: 20px; background: #C23B22; color: white; padding: 10px 0; border-radius: 30px; cursor: pointer; }
+        .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 16px; }
+        .feature-card { background: #F9F6F2; border-radius: 20px; padding: 20px 12px; text-align: center; cursor: pointer; }
+        .feature-icon { font-size: 40px; margin-bottom: 12px; }
+        .ai-chat-container { background: #FEF9F0; border-radius: 28px; margin: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .chat-header { background: #C23B22; padding: 14px 16px; color: white; display: flex; align-items: center; gap: 12px; }
+        .chat-avatar { width: 44px; height: 44px; background: #FFE6D5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+        .chat-messages { height: 280px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .message { display: flex; max-width: 85%; }
+        .message.user { align-self: flex-end; }
+        .message.bot { align-self: flex-start; }
+        .bubble { padding: 10px 14px; border-radius: 20px; font-size: 14px; line-height: 1.4; }
+        .user .bubble { background: #C23B22; color: white; border-bottom-right-radius: 4px; }
+        .bot .bubble { background: #F0E9E2; color: #2C2A2A; border-bottom-left-radius: 4px; }
+        .chat-input-area { display: flex; padding: 12px 16px; background: white; border-top: 1px solid #F0E9E2; gap: 12px; }
+        .chat-input-area input { flex: 1; border: 1px solid #E0D6CE; border-radius: 30px; padding: 10px 16px; font-size: 14px; outline: none; }
+        .chat-input-area button { background: #C23B22; border: none; color: white; padding: 0 20px; border-radius: 30px; font-weight: 500; cursor: pointer; }
+        .design-section { background: #FFFFFF; margin: 16px; border-radius: 28px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .design-title { font-weight: 700; font-size: 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .desc-input { width: 100%; border: 1px solid #E0D6CE; border-radius: 24px; padding: 12px 16px; font-size: 14px; resize: none; margin-bottom: 16px; font-family: inherit; }
+        .generate-btn { background: #2E5D4A; color: white; border: none; padding: 12px 0; width: 100%; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .image-preview { margin-top: 20px; text-align: center; background: #F9F6F2; border-radius: 24px; padding: 20px; }
+        .preview-img { max-width: 100%; border-radius: 20px; margin-top: 12px; background: #E8DFD8; min-height: 160px; object-fit: cover; }
+        .loading-text { color: #C23B22; font-size: 13px; margin-top: 8px; }
+        .profile-header { background: linear-gradient(135deg, #2E5D4A, #C23B22); padding: 32px 20px; color: white; border-radius: 0 0 30px 30px; }
+        .menu-list { margin: 20px 16px; background: white; border-radius: 20px; overflow: hidden; }
+        .menu-item { padding: 16px; display: flex; justify-content: space-between; border-bottom: 0.5px solid #F0F0F0; cursor: pointer; }
+        .search-result-area { display: none; }
+        /* 确保页面底部内容不被遮挡，且无多余空白 */
+        .page { padding-bottom: 0; }
+        .ai-page-hint { padding: 0 16px 8px; text-align: center; font-size: 12px; color: #aaa; }
+    </style>
+</head>
+<body>
+<div class="phone-container">
+    <div class="nav-header">
+        <!-- 已替换logo为你提供的图片 -->
+        <div class="logo-area">
+            <div class="logo-icon">
+                <img src="https://p3-flow-image-sign.byteimg.com/tos-cn-i-73owjymdk6/3d011090109e4018909109090909090~tplv-73owjymdk6-image.image?rk3s=8e244e95&x-expires=1777777777&x-signature=xxxxxx" alt="偶系中国人logo" id="mainLogo">
+            </div>
+            <div class="logo-text">偶系中国人</div>
+        </div>
+        <div class="nav-icons"><span>🔍</span><span>📱</span></div>
+    </div>
+
+    <!-- 首页 -->
+    <div id="homePage" class="page active-page">
+        <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="搜索木偶戏、文创或活动..." autocomplete="off">
+        </div>
+        <div class="banner"><div class="banner-text">🎭 两岸同源 · 数智共创 🎭</div></div>
+        <div class="grid-icons">
+            <div class="grid-item" onclick="showModal('数字藏阁')"><div class="icon-circle">🏛️</div><span>数字藏阁</span></div>
+            <div class="grid-item" onclick="showModal('创演工坊')"><div class="icon-circle">🎨</div><span>创演工坊</span></div>
+            <div class="grid-item" onclick="showModal('传承人影室')"><div class="icon-circle">📹</div><span>传承人影室</span></div>
+            <div class="grid-item" onclick="showModal('区块链确权')"><div class="icon-circle">🔗</div><span>区块链确权</span></div>
+        </div>
+
+        <div id="defaultSections">
+            <div class="section-title"><span>🎁 热门文创</span><a href="#" onclick="showModal('更多文创')">查看更多 &gt;</a></div>
+            <div class="scroll-cards" id="culturalContainer"></div>
+            <div class="section-title"><span>📢 两岸快闪活动</span><a href="#" onclick="switchTab('flashPage')">查看全部 &gt;</a></div>
+            <div class="scroll-cards" id="flashContainer"></div>
+        </div>
+
+        <div id="searchResultArea" class="search-result-area">
+            <div class="section-title"><span>🔎 搜索结果</span><a href="#" id="clearSearchBtn">清空</a></div>
+            <div id="searchResultsContainer" class="scroll-cards" style="flex-wrap: wrap; white-space: normal; display: flex;"></div>
+        </div>
+    </div>
+
+    <!-- 元境页面 -->
+    <div id="yuanjingPage" class="page">
+        <div style="padding: 20px 16px 0;"><h3>✨ 线上元境 · 沉浸式非遗宇宙</h3><p style="color: #666;">数字藏阁 · 创演工坊 · 传承人互动</p></div>
+        <div class="feature-grid">
+            <div class="feature-card" onclick="showModal('数字藏阁')"><div class="feature-icon">🏛️📚</div><h4>数字藏阁</h4></div>
+            <div class="feature-card" onclick="showModal('创演工坊')"><div class="feature-icon">🎭✍️</div><h4>创演工坊</h4></div>
+            <div class="feature-card" onclick="showModal('传承人影室')"><div class="feature-icon">🎥👨‍🎨</div><h4>传承人影室</h4></div>
+            <div class="feature-card" onclick="showModal('区块链确权')"><div class="feature-icon">🔗💎</div><h4>区块链确权</h4></div>
+        </div>
+        <div class="section-title">🎬 热门数字藏品</div>
+        <div class="scroll-cards">
+            <div class="card" onclick="showModal('偶系同心数字藏品')"><div class="card-img">🪭✨</div><div class="card-info"><div class="card-title">偶系同心·武旦</div><div class="card-price">¥69</div></div></div>
+        </div>
+    </div>
+
+    <!-- 快闪页面 -->
+    <div id="flashPage" class="page">
+        <div style="padding: 20px 16px;"><h3>📍 线下元境快闪站</h3><p style="color: #666;">虚实融合 · 个性定制 · 共创工坊</p></div>
+        <div class="feature-grid">
+            <div class="feature-card" onclick="showModal('虚实互动剧场')"><div class="feature-icon">🎭📱</div><h4>虚实互动剧场</h4></div>
+            <div class="feature-card" onclick="showModal('个性定制中心')"><div class="feature-icon">🎨🖨️</div><h4>定制中心</h4></div>
+            <div class="feature-card" onclick="showModal('轻量共创工坊')"><div class="feature-icon">🤝✨</div><h4>轻量共创工坊</h4></div>
+            <div class="feature-card" onclick="showModal('AR明信片互动')"><div class="feature-icon">📮🎴</div><h4>AR明信片</h4></div>
+        </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div id="profilePage" class="page">
+        <div class="profile-header"><div style="display: flex; gap:12px;"><div style="width:56px;height:56px;background:rgba(255,255,255,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;">🎭</div><div><div style="font-weight:bold;">木偶同路人</div><div style="font-size:12px;">两岸青年共创社群</div></div></div></div>
+        <div class="menu-list">
+            <div class="menu-item" onclick="showModal('我的收藏')"><span>❤️ 我的收藏</span><span>&gt;</span></div>
+            <div class="menu-item" onclick="showModal('数字资产')"><span>💎 数字资产</span><span>&gt;</span></div>
+            <div class="menu-item" onclick="showModal('共创作品')"><span>🎨 我的共创作品</span><span>&gt;</span></div>
+            <div class="menu-item" onclick="showModal('两岸交流活动')"><span>🤝 两岸交流活动</span><span>&gt;</span></div>
+        </div>
+    </div>
+
+    <!-- AI木偶页面 -->
+    <div id="aiPage" class="page">
+        <div style="padding: 16px 16px 0;">
+            <h3 style="font-weight: 700;">🤖 灵犀木偶 · AI共创伙伴</h3>
+            <p style="color: #666; font-size: 12px;">对话非遗精灵，设计你的专属木偶形象</p>
+        </div>
+        <div class="ai-chat-container">
+            <div class="chat-header">
+                <div class="chat-avatar" id="aiAvatar">🎎</div>
+                <div><strong>小偶灵 · 木偶守护者</strong><div style="font-size: 12px;">潮州铁枝木偶 / 两岸文化使者</div></div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot"><div class="bubble">你好呀！我是小偶灵，喜欢木偶戏和两岸故事～ 你可以和我聊聊木偶文化，或者告诉我你心中的木偶形象，我帮你生成！✨</div></div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="问关于木偶戏、设计灵感、两岸文化..." autocomplete="off">
+                <button id="sendChatBtn">发送</button>
+            </div>
+        </div>
+        <div class="design-section">
+            <div class="design-title"><span>🎨 设计你的AI木偶</span><span style="font-size:12px;">文字描述 → AI生成形象</span></div>
+            <textarea class="desc-input" id="puppetDesc" rows="2" placeholder="例如：一只穿着闽南红砖厝服饰的小狮童，手持提线，眼睛会发光，充满国潮感..."></textarea>
+            <button class="generate-btn" id="generatePuppetBtn">✨ 生成专属木偶形象</button>
+            <div class="image-preview" id="imagePreviewArea">
+                <div style="font-size: 14px; color: #aa8e6c;">✨ 你的专属木偶将在此展示</div>
+                <img id="generatedImage" class="preview-img" style="display: none;" alt="AI生成木偶">
+                <div id="loadingHint" class="loading-text" style="display: none;">🪄 AI 正在绘制中，稍等片刻...</div>
+                <div id="genNotice" style="font-size: 12px; color:#8e735b; margin-top: 8px;"></div>
+            </div>
+        </div>
+        <div class="ai-page-hint">💡 提示：生成的木偶图可通过长按保存，也可作为你的对话伙伴形象</div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="bottom-tab">
+        <div class="tab-item active" data-page="homePage"><span>🏠</span><div>首页</div></div>
+        <div class="tab-item" data-page="yuanjingPage"><span>🌌</span><div>元境</div></div>
+        <div class="tab-item" data-page="flashPage"><span>📍</span><div>快闪</div></div>
+        <div class="tab-item" data-page="aiPage"><span>🤖</span><div>AI偶</div></div>
+        <div class="tab-item" data-page="profilePage"><span>👤</span><div>我的</div></div>
+    </div>
+
+    <div id="globalModal" class="modal-mask" onclick="closeModal()">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <div class="modal-title" id="modalTitle">提示</div>
+            <div id="modalContent" style="font-size: 14px;">敬请期待</div>
+            <div class="modal-btn" onclick="closeModal()">我知道了</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // 全局函数挂载
+        window.showModal = function(featureName) {
+            const modal = document.getElementById('globalModal');
+            const titleEl = document.getElementById('modalTitle');
+            const contentEl = document.getElementById('modalContent');
+            const detailMsg = { 
+                '数字藏阁':'3D木偶资产、高清剧目沉浸观赏',
+                '创演工坊':'DIY木偶形象+短剧创作',
+                '传承人影室':'陈培森、骆志鸿大师课',
+                '区块链确权':'数字藏品认证发行',
+                'AR明信片':'扫描触发3D木偶疗愈片段' 
+            }[featureName] || `「${featureName}」功能即将上线，敬请关注两岸数智共创计划。`;
+            titleEl.innerText = featureName;
+            contentEl.innerText = detailMsg;
+            modal.style.display = 'flex';
+        };
+        window.closeModal = function() { 
+            document.getElementById('globalModal').style.display = 'none'; 
+        };
+
+        window.switchTab = function(pageId, tabElement) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) targetPage.classList.add('active-page');
+            
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            if (tabElement) {
+                tabElement.classList.add('active');
+            } else {
+                const tabs = document.querySelectorAll('.tab-item');
+                const index = ['homePage','yuanjingPage','flashPage','aiPage','profilePage'].indexOf(pageId);
+                if (index !== -1 && tabs[index]) tabs[index].classList.add('active');
+            }
+
+            if (pageId === 'homePage') {
+                performSearch(document.getElementById('searchInput').value);
+            }
+        };
+
+        // 数据
+        const culturalItems = [
+            { title: 'AR互动明信片', price: '¥29', icon: '📮✨', desc: 'AR明信片', tag: '文创' },
+            { title: '铁枝木偶·可动玩偶', price: '¥59', icon: '🧸🎭', desc: '可动玩偶', tag: '文创' },
+            { title: '数字藏品·限量版', price: '¥69', icon: '🖼️✨', desc: '数字藏品', tag: '文创' }
+        ];
+        const flashItems = [
+            { title: '广东金融学院·元境快闪站', price: '免费', icon: '🎪🤝', desc: '广金快闪', tag: '快闪' },
+            { title: '潮州铁枝木偶研学营', price: '¥128起', icon: '🏮🎓', desc: '潮州研学营', tag: '快闪' }
+        ];
+        const allSearchable = [...culturalItems, ...flashItems];
+
+        function renderCards(containerId, items) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = function() { showModal(item.title); };
+                card.innerHTML = `<div class="card-img">${item.icon}</div>
+                                  <div class="card-info"><div class="card-title">${item.title}</div><div class="card-price">${item.price}</div></div>`;
+                container.appendChild(card);
+            });
+        }
+        renderCards('culturalContainer', culturalItems);
+        renderCards('flashContainer', flashItems);
+
+        const searchInput = document.getElementById('searchInput');
+        const defaultSections = document.getElementById('defaultSections');
+        const searchResultArea = document.getElementById('searchResultArea');
+        const searchResultsContainer = document.getElementById('searchResultsContainer');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+        function performSearch(query) {
+            const term = query.trim().toLowerCase();
+            if (term === '') {
+                defaultSections.style.display = 'block';
+                searchResultArea.style.display = 'none';
+                return;
+            }
+            defaultSections.style.display = 'none';
+            searchResultArea.style.display = 'block';
+
+            const filtered = allSearchable.filter(item => 
+                item.title.toLowerCase().includes(term) || 
+                (item.desc && item.desc.toLowerCase().includes(term)) ||
+                (item.tag && item.tag.toLowerCase().includes(term))
+            );
+
+            if (filtered.length === 0) {
+                searchResultsContainer.innerHTML = `<div class="no-result">😔 没有找到相关文创或活动，试试“明信片”“研学”等关键词～</div>`;
+                return;
+            }
+
+            searchResultsContainer.innerHTML = '';
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.marginBottom = '12px';
+                card.onclick = function() { showModal(item.title); };
+                card.innerHTML = `<div class="card-img">${item.icon}</div>
+                                  <div class="card-info"><div class="card-title">${item.title}</div><div class="card-price">${item.price}</div></div>`;
+                searchResultsContainer.appendChild(card);
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => performSearch(e.target.value));
+        clearSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            searchInput.value = '';
+            performSearch('');
+        });
+
+        // AI对话
+        const chatMessagesDiv = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendChatBtn');
+
+        function addMessage(sender, text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerText = text;
+            msgDiv.appendChild(bubble);
+            chatMessagesDiv.appendChild(msgDiv);
+            chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+        }
+
+        function getBotReply(userMsg) {
+            const msg = userMsg.toLowerCase();
+            if (msg.includes('你好') || msg.includes('嗨')) return "🎋 你好呀！我是木偶精灵小偶灵～";
+            if (msg.includes('设计') || msg.includes('形象')) return "✨ 点击下方「设计你的AI木偶」，输入描述即可生成专属形象！";
+            if (msg.includes('铁枝') || msg.includes('潮州')) return "🏮 潮州铁枝木偶戏是国家级非遗，传承人陈培森老师有变脸、喷火绝技！";
+            if (msg.includes('布袋戏')) return "🎭 台湾霹雳布袋戏声光电结合，超酷的！";
+            if (msg.includes('文创')) return "🎁 我们有AR明信片、可动玩偶、数字藏品～";
+            return "🪄 你可以问我潮州铁枝木偶、台湾布袋戏、文创设计，或直接生成形象！";
+        }
+
+        function sendMessage() {
+            let text = chatInput.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            chatInput.value = '';
+            setTimeout(() => { addMessage('bot', getBotReply(text)); }, 400);
+        }
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+        // AI生成
+        const generateBtn = document.getElementById('generatePuppetBtn');
+        const puppetDesc = document.getElementById('puppetDesc');
+        const generatedImg = document.getElementById('generatedImage');
+        const loadingHint = document.getElementById('loadingHint');
+        const genNotice = document.getElementById('genNotice');
+
+        generateBtn.addEventListener('click', () => {
+            let userDesc = puppetDesc.value.trim();
+            let promptText = `traditional Chinese puppet, puppet theater style, exquisite, cultural heritage, vibrant, ${userDesc || 'Q版铁枝木偶戏角色，潮汕非遗风格，可爱精致'}`;
+            const encodedPrompt = encodeURIComponent(promptText);
+            const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=512&height=512&nologo=true&seed=${Date.now()}`;
+            
+            loadingHint.style.display = 'block';
+            generatedImg.style.display = 'none';
+            genNotice.innerText = '🎨 AI正在结合非遗美学创作中...';
+            
+            const img = new Image();
+            img.onload = () => {
+                generatedImg.src = imageUrl;
+                generatedImg.style.display = 'block';
+                loadingHint.style.display = 'none';
+                genNotice.innerText = '✅ 木偶形象生成成功！长按图片保存✨';
+            };
+            img.onerror = () => {
+                loadingHint.style.display = 'none';
+                genNotice.innerText = '⚠️ 生成失败，请稍后再试';
+                generatedImg.style.display = 'none';
+            };
+            img.src = imageUrl;
+        });
+
+        // 底部导航事件
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const pageId = this.getAttribute('data-page');
+                if (pageId) switchTab(pageId, this);
+            });
+        });
+
+        performSearch('');
+    })();
+</script>
+</body>
+</html>
